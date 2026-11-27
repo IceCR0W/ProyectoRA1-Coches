@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    BACKEND: API REST en ASP.NET Core (la "C" del diagrama).
+      Controllers/    -> AuthController (login JWT), CochesController (CRUD),
+                         ImportacionController (Kaggle), ConfiguracionController.
+      MCPClient/      -> cliente MCP + enrutadores (reglas, LLM) + servicio de chat.
+      Configuracion/  -> clases Options (Jwt, Dataset).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>proyecto-ra1-backend</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.*" />
+    <!-- Cliente MCP (solo el núcleo del SDK oficial). -->
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.*" />
+    <!-- Necesario para que "dotnet ef migrations" funcione usando este proyecto como arranque.
+         Versión 9 para que coincida con EF Core 9 de Pomelo. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modelo\Modelo.csproj" />
+    <ProjectReference Include="..\Repositorio\Repositorio.csproj" />
+    <!-- No usamos su código: solo obliga a compilar MCPServer antes que la API,
+         para que exista el MCPServer.dll que arranca el cliente MCP. -->
+    <ProjectReference Include="..\MCPServer\MCPServer.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- El CSV de Kaggle se copia junto al .exe al compilar. -->
+  <ItemGroup>
+    <None Update="Datos\*.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

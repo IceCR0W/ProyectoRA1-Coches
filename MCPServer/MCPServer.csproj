@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SERVIDOR MCP (Model Context Protocol).
+    Es un programa de consola que NO tiene interfaz: lo arranca el cliente MCP
+    (dentro de BackendController) y hablan por stdin/stdout (transporte "stdio").
+
+    Expone tres tipos de primitivas MCP:
+      Tools/      -> funciones que el cliente (o el LLM) puede invocar: contar, buscar, crear...
+      Resources/  -> datos de solo lectura que se pueden leer por URI (esquema de la tabla).
+      Prompts/    -> plantillas de instrucciones reutilizables.
+
+    Accede a los datos a través de ICocheRepositorio (la misma interfaz del diagrama).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" Version="2.*" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modelo\Modelo.csproj" />
+    <ProjectReference Include="..\Repositorio\Repositorio.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

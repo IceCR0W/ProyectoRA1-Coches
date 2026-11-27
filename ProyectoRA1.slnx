@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/Backend/">
+    <Project Path="Modelo/Modelo.csproj" />
+    <Project Path="Repositorio/Repositorio.csproj" />
+    <Project Path="BackendController/BackendController.csproj" />
+    <Project Path="MCPServer/MCPServer.csproj" />
+  </Folder>
+</Solution>

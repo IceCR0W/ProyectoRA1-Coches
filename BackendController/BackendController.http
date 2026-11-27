@@ -1,0 +1,157 @@
+# =====================================================================
+#  Pruebas de la API desde Visual Studio (sin instalar Postman/Swagger)
+#  Arranca BackendController (F5) y pulsa "Send request" encima de cada
+#  petición, en el orden en el que aparecen.
+# =====================================================================
+
+@host = http://localhost:5080
+
+### 1. Login con el usuario inicial (lo crea la API al arrancar)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "nombreUsuario": "admin",
+  "password": "Admin123!"
+}
+
+### 2. Sin token -> debe responder 401 Unauthorized
+GET {{host}}/api/coches
+
+### 3. Importar el CSV de Kaggle con Entity Framework (modo conectado)
+POST {{host}}/api/importacion?destino=MySql&reemplazar=true
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 4. Listar coches: página 1, 5 por página
+GET {{host}}/api/coches?pagina=1&tamanio=5
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 5. Filtrar por texto y marca
+GET {{host}}/api/coches?texto=m3&marca=BMW
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 6. Marcas para el combo
+GET {{host}}/api/coches/marcas
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 7. Crear un coche
+# @name crear
+POST {{host}}/api/coches
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "marca": "Seat",
+  "modeloCoche": "Leon Cupra",
+  "anio": 2024,
+  "combustible": "premium unleaded (required)",
+  "potenciaHp": 300,
+  "cilindros": 4,
+  "transmision": "AUTOMATED_MANUAL",
+  "traccion": "all wheel drive",
+  "puertas": 4,
+  "categoriaMercado": "Performance",
+  "tamanio": "Compact",
+  "carroceria": "4dr Hatchback",
+  "consumoCarretera": 34,
+  "consumoCiudad": 25,
+  "popularidad": 500,
+  "precio": 45000
+}
+
+### 8. Leer el coche recién creado
+GET {{host}}/api/coches/{{crear.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 9. Actualizar (cambia el precio)
+PUT {{host}}/api/coches/{{crear.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "marca": "Seat",
+  "modeloCoche": "Leon Cupra",
+  "anio": 2024,
+  "potenciaHp": 300,
+  "cilindros": 4,
+  "puertas": 4,
+  "carroceria": "4dr Hatchback",
+  "consumoCarretera": 34,
+  "consumoCiudad": 25,
+  "popularidad": 500,
+  "precio": 42500
+}
+
+### 10. Ver la configuración actual
+GET {{host}}/api/configuracion
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 11. Cambiar a modo DESCONECTADO (DataSet) en caliente
+PUT {{host}}/api/configuracion/persistencia?modo=Desconectado
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 12. La misma consulta, ahora servida desde el DataSet en memoria
+GET {{host}}/api/coches?texto=m3&marca=BMW
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 13. Borrar el coche creado (ahora a través del DataSet)
+DELETE {{host}}/api/coches/{{crear.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 14. Importar el CSV mediante el DataSet (destino Memoria)
+POST {{host}}/api/importacion?destino=Memoria&reemplazar=true
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 15. Volver a modo CONECTADO (EF)
+PUT {{host}}/api/configuracion/persistencia?modo=Conectado
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 16. Registrar un usuario nuevo (botón "Registrarse" del login)
+POST {{host}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombreUsuario": "hanssel",
+  "password": "Hanssel2026!"
+}
+
+# =====================================================================
+#  FASE 2: CHATBOT MCP  (requiere Ollama arrancado para las preguntas LLM)
+# =====================================================================
+
+### 17. Herramientas que ofrece el servidor MCP
+GET {{host}}/api/mcp/herramientas
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 18. Pregunta que encaja en una REGLA (respuesta inmediata, ruta "Reglas")
+POST {{host}}/api/mcp/preguntar
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "pregunta": "¿Cuántos coches hay de BMW?" }
+
+### 19. Otra regla: ranking
+POST {{host}}/api/mcp/preguntar
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "pregunta": "Los 3 coches más potentes de Ferrari" }
+
+### 20. Pregunta libre: no encaja en ninguna regla -> pasa al LLM (ruta "LLM")
+POST {{host}}/api/mcp/preguntar
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "pregunta": "¿Qué marca tiene los SUV más baratos de media?" }
+
+### 21. CRUD en lenguaje natural vía LLM (C de Create)
+POST {{host}}/api/mcp/preguntar
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "pregunta": "Da de alta un Cupra Formentor de 2024 con 310 caballos que cuesta 48000 dólares" }
+
+### 22. Configuración: ver qué enrutador está activo
+GET {{host}}/api/configuracion
+Authorization: Bearer {{login.response.body.$.token}}

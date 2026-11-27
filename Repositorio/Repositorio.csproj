@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    REPOSITORIO: todo el acceso a datos.
+      Interfaces/          -> los contratos (ICocheRepositorio...). Open/Closed.
+      RepositorioEF/       -> modo CONECTADO: Entity Framework Core Code First + MySQL.
+      RepositorioDataSet/  -> modo DESCONECTADO: DataSet + MySqlDataAdapter.
+      Configuracion/       -> clases del patrón Options.
+      Consultas/           -> consultas LINQ compartidas por las dos implementaciones.
+
+    Paquetes:
+      - Pomelo 9 = proveedor de EF Core para MySQL. Trae EF Core 9 y MySqlConnector.
+        (Pomelo aún no tiene versión para EF Core 10, pero EF Core 9 funciona en .NET 10.)
+      - MySqlConnector (transitivo) nos da también MySqlDataAdapter para el DataSet.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.*" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modelo\Modelo.csproj" />
+  </ItemGroup>
+
+</Project>

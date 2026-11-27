@@ -1,0 +1,14 @@
+## Visual Studio / .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.rsuser
+*.DotSettings.user
+TestResults/
+publish/
+
+## Sistema
+Thumbs.db
+.DS_Store

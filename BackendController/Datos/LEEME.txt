@@ -1,0 +1,3 @@
+Copia aquí el fichero data.csv del dataset de Kaggle "Car Features and MSRP".
+La ruta se configura en appsettings.json -> Dataset:RutaCsv (por defecto "Datos/data.csv").
+Al compilar, el CSV se copia automáticamente junto al ejecutable.

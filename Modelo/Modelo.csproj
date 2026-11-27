@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    MODELO (la "M" del diagrama del profesor).
+    Solo contiene clases de datos: entidades y DTOs.
+    No depende de NINGÚN otro proyecto ni paquete: así lo pueden usar
+    el backend, el servidor MCP y los clientes sin arrastrar EF ni MySQL.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
