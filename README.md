@@ -10,8 +10,9 @@ Dataset: **Car Features and MSRP** (Kaggle) – unos 11.900 coches.
 | `Repositorio` | Biblioteca | `ICocheRepositorio` + dos implementaciones: EF Core (conectado) y DataSet (desconectado). Options, LINQ, lector CSV. |
 | `BackendController` | ASP.NET Core Web API | Controladores REST, login JWT, importación, configuración, **cliente MCP + enrutadores** (reglas / LLM / híbrido). |
 | `MCPServer` | Consola (stdio) | Servidor MCP: 10 tools (CRUD, consultas, esquema `information_schema`, SQL de solo lectura), 1 resource y 1 prompt. |
-| `FrontendConsola` | Consola | *Fase 3.* |
-| `FrontendWPF` | WPF MDI | *Fase 3.* |
+| `ClienteApi` | Biblioteca | Cliente HTTP compartido: login, token JWT en memoria y llamadas a la API. |
+| `FrontendConsola` | Consola | Login/registro, CRUD paginado, importación Kaggle, cambio de persistencia y chatbot MCP. |
+| `FrontendWPF` | WPF MDI | Login, ventana MDI con ventanas hijas, Master, Detail, Configuración/importación y Chatbot. |
 
 ## Puesta en marcha (fase 1)
 
@@ -55,3 +56,9 @@ Cliente (WPF/Consola) --HTTP--> McpController --> ServicioChat
 - Requisitos: Ollama instalado y `ollama pull qwen2.5:7b`.
 - El MCPServer se compila automáticamente antes que la API y lo arranca el cliente MCP en la primera pregunta.
 - Endpoints: `POST /api/mcp/preguntar`, `GET /api/mcp/herramientas`.
+
+## Fase 3: clientes
+
+- Perfiles de arranque múltiple (`ProyectoRA1.slnLaunch`): **API + WPF**, **API + Consola** y **API + WPF + Consola**.
+- La URL de la API se configura en el `appsettings.json` de cada cliente (sección `Api`).
+- WPF no incluye MDI: `Controles/VentanaMdi.cs` implementa ventanas hijas que se mueven, redimensionan, pasan al frente y se cierran dentro de un `Canvas`.

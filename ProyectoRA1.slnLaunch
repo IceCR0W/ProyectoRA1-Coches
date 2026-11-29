@@ -1,0 +1,45 @@
+[
+  {
+    "Name": "API + WPF",
+    "Projects": [
+      {
+        "Path": "BackendController\\BackendController.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "FrontendWPF\\FrontendWPF.csproj",
+        "Action": "Start"
+      }
+    ]
+  },
+  {
+    "Name": "API + Consola",
+    "Projects": [
+      {
+        "Path": "BackendController\\BackendController.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "FrontendConsola\\FrontendConsola.csproj",
+        "Action": "Start"
+      }
+    ]
+  },
+  {
+    "Name": "API + WPF + Consola",
+    "Projects": [
+      {
+        "Path": "BackendController\\BackendController.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "FrontendWPF\\FrontendWPF.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "FrontendConsola\\FrontendConsola.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

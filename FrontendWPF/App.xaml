@@ -1,0 +1,139 @@
+<Application x:Class="FrontendWPF.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Sin StartupUri: arrancamos desde App.xaml.cs mostrando primero el login. -->
+    <Application.Resources>
+
+        <!-- ============ Colores ============ -->
+        <SolidColorBrush x:Key="ColorOscuro" Color="#0F172A"/>
+        <SolidColorBrush x:Key="ColorPrimario" Color="#2563EB"/>
+        <SolidColorBrush x:Key="ColorPeligro" Color="#DC2626"/>
+        <SolidColorBrush x:Key="ColorExito" Color="#16A34A"/>
+        <SolidColorBrush x:Key="ColorAviso" Color="#F59E0B"/>
+        <SolidColorBrush x:Key="ColorBorde" Color="#CBD5E1"/>
+        <SolidColorBrush x:Key="ColorTextoSuave" Color="#64748B"/>
+
+        <!-- ============ Botones ============ -->
+        <Style x:Key="BotonBase" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource ColorPrimario}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fondo"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Fondo" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BotonPrimario" TargetType="Button" BasedOn="{StaticResource BotonBase}"/>
+
+        <Style x:Key="BotonPeligro" TargetType="Button" BasedOn="{StaticResource BotonBase}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource ColorPeligro}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ColorPeligro}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style x:Key="BotonExito" TargetType="Button" BasedOn="{StaticResource BotonBase}">
+            <Setter Property="Background" Value="{StaticResource ColorExito}"/>
+        </Style>
+
+        <Style x:Key="BotonAviso" TargetType="Button" BasedOn="{StaticResource BotonBase}">
+            <Setter Property="Background" Value="{StaticResource ColorAviso}"/>
+        </Style>
+
+        <Style x:Key="BotonSecundario" TargetType="Button" BasedOn="{StaticResource BotonBase}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource ColorOscuro}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ColorBorde}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style x:Key="BotonEnlace" TargetType="Button" BasedOn="{StaticResource BotonBase}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource ColorPrimario}"/>
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+        </Style>
+
+        <Style x:Key="BotonEnlacePeligro" TargetType="Button" BasedOn="{StaticResource BotonEnlace}">
+            <Setter Property="Foreground" Value="{StaticResource ColorPeligro}"/>
+        </Style>
+
+        <Style x:Key="BotonSugerencia" TargetType="Button" BasedOn="{StaticResource BotonSecundario}">
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
+        </Style>
+
+        <!-- ============ Campos ============ -->
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="7,6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ColorBorde}"/>
+            <Style.Triggers>
+                <Trigger Property="IsReadOnly" Value="True">
+                    <Setter Property="Background" Value="#F1F5F9"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="PasswordBox">
+            <Setter Property="Padding" Value="7,6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ColorBorde}"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="7,6"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <Style x:Key="Etiqueta" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+        </Style>
+
+        <Style x:Key="TituloSeccion" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource ColorOscuro}"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+
+        <!-- ============ Tabla (Master) ============ -->
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#F8FAFC"/>
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="8,8"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ColorBorde}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+
+    </Application.Resources>
+</Application>

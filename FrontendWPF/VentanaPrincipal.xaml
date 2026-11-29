@@ -1,0 +1,41 @@
+<Window x:Class="FrontendWPF.VentanaPrincipal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Proyecto RA1 · Gestión de coches (MDI)"
+        Width="1300" Height="820" WindowStartupLocation="CenterScreen"
+        Closed="Window_Closed">
+
+    <DockPanel>
+        <!-- Menú: cada opción abre una ventana hija dentro del "escritorio" -->
+        <Menu DockPanel.Dock="Top" Padding="4" FontSize="13">
+            <MenuItem Header="_Archivo">
+                <MenuItem Header="Cerrar sesión" Click="MenuCerrarSesion_Click"/>
+                <Separator/>
+                <MenuItem Header="Salir" Click="MenuSalir_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Coches">
+                <MenuItem Header="Listado de coches (Master)" Click="MenuMaster_Click"/>
+                <MenuItem Header="Nuevo coche (Detail)" Click="MenuNuevo_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Herramientas">
+                <MenuItem Header="Configuración e importación de Kaggle" Click="MenuConfiguracion_Click"/>
+                <MenuItem Header="Chatbot MCP (lenguaje natural)" Click="MenuChat_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Ventana">
+                <MenuItem Header="Organizar en cascada" Click="MenuCascada_Click"/>
+                <MenuItem Header="Cerrar todas las ventanas" Click="MenuCerrarTodas_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <StatusBar DockPanel.Dock="Bottom" Background="#0F172A" Foreground="White" Padding="6,2">
+            <StatusBarItem><TextBlock x:Name="TxtUsuario"/></StatusBarItem>
+            <Separator Background="#475569"/>
+            <StatusBarItem><TextBlock x:Name="TxtToken"/></StatusBarItem>
+            <Separator Background="#475569"/>
+            <StatusBarItem><TextBlock x:Name="TxtApi"/></StatusBarItem>
+        </StatusBar>
+
+        <!-- "Escritorio" MDI: las ventanas hijas se colocan aquí -->
+        <Canvas x:Name="Escritorio" Background="#E2E8F0" ClipToBounds="True"/>
+    </DockPanel>
+</Window>

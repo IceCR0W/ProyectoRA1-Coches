@@ -1,0 +1,40 @@
+<UserControl x:Class="FrontendWPF.Vistas.VistaChat"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="White">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- sugerencias -->
+            <RowDefinition Height="*"/>     <!-- conversación -->
+            <RowDefinition Height="Auto"/>  <!-- progreso -->
+            <RowDefinition Height="Auto"/>  <!-- prompt -->
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock Text="Prueba con:" Style="{StaticResource Etiqueta}"/>
+            <WrapPanel x:Name="PanelSugerencias"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" BorderBrush="{StaticResource ColorBorde}" BorderThickness="1" CornerRadius="8" Padding="10">
+            <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="PanelMensajes"/>
+            </ScrollViewer>
+        </Border>
+
+        <ProgressBar x:Name="Progreso" Grid.Row="2" IsIndeterminate="True" Height="3" Margin="0,8,0,0" Visibility="Collapsed"/>
+
+        <Grid Grid.Row="3" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <TextBox x:Name="TxtPrompt" KeyDown="TxtPrompt_KeyDown" TextChanged="TxtPrompt_TextChanged"/>
+                <TextBlock x:Name="TxtMarcador" Text="Prompt: escribe tu pregunta y pulsa Enter..."
+                           Foreground="#94A3B8" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            </Grid>
+            <Button x:Name="BtnEnviar" Grid.Column="1" Content="Enviar" Style="{StaticResource BotonExito}"
+                    Click="BtnEnviar_Click" Margin="8,0,0,0" MinWidth="90"/>
+        </Grid>
+    </Grid>
+</UserControl>

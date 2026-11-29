@@ -62,7 +62,6 @@ public sealed class EnrutadorLlm(
                 ["messages"] = mensajes.DeepClone(),
                 ["tools"] = tools.DeepClone(),
                 ["stream"] = false,
-                ["keep_alive"] = "30m",
                 ["options"] = new JsonObject { ["temperature"] = 0 }   // respuestas lo más deterministas posible
             };
 

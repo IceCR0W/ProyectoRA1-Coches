@@ -1,0 +1,126 @@
+<UserControl x:Class="FrontendWPF.Vistas.VistaDetalle"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="White">
+    <UserControl.Resources>
+        <!-- Cada campo: etiqueta encima y caja de texto debajo -->
+        <Style x:Key="Celda" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,0,14,12"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock x:Name="TxtTitulo" Text="Nuevo coche" FontSize="22" FontWeight="SemiBold"
+                       Foreground="{StaticResource ColorOscuro}"/>
+            <TextBlock Text="Los campos marcados con * son obligatorios." Foreground="{StaticResource ColorTextoSuave}"/>
+            <Separator Margin="0,12,0,0"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <UniformGrid x:Name="Formulario" Columns="2" VerticalAlignment="Top">
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="ID del coche" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtId" IsReadOnly="True" Text="(se asigna al guardar)"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Marca * (elige una existente o escribe una nueva)" Style="{StaticResource Etiqueta}"/>
+                    <ComboBox x:Name="CmbMarca" IsEditable="True"/>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Modelo *" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtModelo"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Año *" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtAnio"/>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Precio ($) *" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtPrecio"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Potencia (CV)" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtPotencia"/>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Carrocería" Style="{StaticResource Etiqueta}"/>
+                    <ComboBox x:Name="CmbCarroceria" IsEditable="True"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Tamaño" Style="{StaticResource Etiqueta}"/>
+                    <ComboBox x:Name="CmbTamanio" IsEditable="True"/>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Combustible" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtCombustible"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Transmisión" Style="{StaticResource Etiqueta}"/>
+                    <ComboBox x:Name="CmbTransmision" IsEditable="True"/>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Tracción" Style="{StaticResource Etiqueta}"/>
+                    <ComboBox x:Name="CmbTraccion" IsEditable="True"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Cilindros" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtCilindros"/>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Puertas" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtPuertas"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Popularidad" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtPopularidad"/>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Consumo carretera (MPG)" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtConsumoCarretera"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Consumo ciudad (MPG)" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtConsumoCiudad"/>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource Celda}">
+                    <TextBlock Text="Categoría de mercado" Style="{StaticResource Etiqueta}"/>
+                    <TextBox x:Name="TxtCategoria"/>
+                </StackPanel>
+            </UniformGrid>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+            <TextBlock x:Name="TxtError" Foreground="{StaticResource ColorPeligro}" TextWrapping="Wrap"
+                       Margin="0,0,0,8" Visibility="Collapsed"/>
+            <ProgressBar x:Name="Progreso" IsIndeterminate="True" Height="3" Margin="0,0,0,8" Visibility="Collapsed"/>
+            <Separator Margin="0,0,0,12"/>
+            <Grid>
+                <Button x:Name="BtnEliminar" Content="Eliminar" Style="{StaticResource BotonPeligro}"
+                        HorizontalAlignment="Left" Click="BtnEliminar_Click" MinWidth="100"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BtnCancelar" Content="Cancelar" Style="{StaticResource BotonSecundario}"
+                            Click="BtnCancelar_Click" MinWidth="100"/>
+                    <Button x:Name="BtnEditar" Content="Editar" Style="{StaticResource BotonPrimario}"
+                            Click="BtnEditar_Click" Margin="8,0,0,0" MinWidth="100" Visibility="Collapsed"/>
+                    <Button x:Name="BtnGuardar" Content="Guardar" Style="{StaticResource BotonPrimario}"
+                            Click="BtnGuardar_Click" Margin="8,0,0,0" MinWidth="110"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </Grid>
+</UserControl>

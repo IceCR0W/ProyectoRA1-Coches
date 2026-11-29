@@ -5,4 +5,9 @@
     <Project Path="BackendController/BackendController.csproj" />
     <Project Path="MCPServer/MCPServer.csproj" />
   </Folder>
+  <Folder Name="/Frontend/">
+    <Project Path="ClienteApi/ClienteApi.csproj" />
+    <Project Path="FrontendConsola/FrontendConsola.csproj" />
+    <Project Path="FrontendWPF/FrontendWPF.csproj" />
+  </Folder>
 </Solution>
