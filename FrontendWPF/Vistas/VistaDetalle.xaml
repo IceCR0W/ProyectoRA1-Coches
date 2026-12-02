@@ -19,7 +19,8 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,12">
             <TextBlock x:Name="TxtTitulo" Text="Nuevo coche" FontSize="22" FontWeight="SemiBold"
                        Foreground="{StaticResource ColorOscuro}"/>
-            <TextBlock Text="Los campos marcados con * son obligatorios." Foreground="{StaticResource ColorTextoSuave}"/>
+            <TextBlock Text="Los campos marcados con * son obligatorios. Puedes escribir el precio en € o $ y el consumo en L/100 km o MPG (admite decimales con coma o punto)."
+                       Foreground="{StaticResource ColorTextoSuave}" TextWrapping="Wrap"/>
             <Separator Margin="0,12,0,0"/>
         </StackPanel>
 
@@ -43,9 +44,17 @@
                     <TextBox x:Name="TxtAnio"/>
                 </StackPanel>
 
+                <!-- Valor + selector de unidad. En la BD siempre se guarda en dólares. -->
                 <StackPanel Style="{StaticResource Celda}">
-                    <TextBlock Text="Precio ($) *" Style="{StaticResource Etiqueta}"/>
-                    <TextBox x:Name="TxtPrecio"/>
+                    <TextBlock Text="Precio *" Style="{StaticResource Etiqueta}"/>
+                    <DockPanel>
+                        <ComboBox x:Name="CmbUnidadPrecio" DockPanel.Dock="Right" Width="70" Margin="6,0,0,0"
+                                  SelectionChanged="CmbUnidadPrecio_SelectionChanged">
+                            <ComboBoxItem Content="€"/>
+                            <ComboBoxItem Content="$"/>
+                        </ComboBox>
+                        <TextBox x:Name="TxtPrecio"/>
+                    </DockPanel>
                 </StackPanel>
                 <StackPanel Style="{StaticResource Celda}">
                     <TextBlock Text="Potencia (CV)" Style="{StaticResource Etiqueta}"/>
@@ -89,12 +98,26 @@
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource Celda}">
-                    <TextBlock Text="Consumo carretera (MPG)" Style="{StaticResource Etiqueta}"/>
-                    <TextBox x:Name="TxtConsumoCarretera"/>
+                    <TextBlock Text="Consumo carretera" Style="{StaticResource Etiqueta}"/>
+                    <DockPanel>
+                        <ComboBox x:Name="CmbUnidadCarretera" DockPanel.Dock="Right" Width="100" Margin="6,0,0,0"
+                                  SelectionChanged="CmbUnidadConsumo_SelectionChanged">
+                            <ComboBoxItem Content="L/100 km"/>
+                            <ComboBoxItem Content="MPG"/>
+                        </ComboBox>
+                        <TextBox x:Name="TxtConsumoCarretera"/>
+                    </DockPanel>
                 </StackPanel>
                 <StackPanel Style="{StaticResource Celda}">
-                    <TextBlock Text="Consumo ciudad (MPG)" Style="{StaticResource Etiqueta}"/>
-                    <TextBox x:Name="TxtConsumoCiudad"/>
+                    <TextBlock Text="Consumo ciudad" Style="{StaticResource Etiqueta}"/>
+                    <DockPanel>
+                        <ComboBox x:Name="CmbUnidadCiudad" DockPanel.Dock="Right" Width="100" Margin="6,0,0,0"
+                                  SelectionChanged="CmbUnidadConsumo_SelectionChanged">
+                            <ComboBoxItem Content="L/100 km"/>
+                            <ComboBoxItem Content="MPG"/>
+                        </ComboBox>
+                        <TextBox x:Name="TxtConsumoCiudad"/>
+                    </DockPanel>
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource Celda}">

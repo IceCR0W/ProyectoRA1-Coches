@@ -28,6 +28,12 @@ public partial class VentanaPrincipal : Window
         _reloj.Tick += (_, _) => ActualizarBarraEstado();
         _reloj.Start();
         Loaded += (_, _) => AbrirMaster();
+
+        // Si se encoge la ventana principal, las hijas se recolocan para no quedar fuera.
+        Escritorio.SizeChanged += (_, _) =>
+        {
+            foreach (var ventana in _abiertas.Values) ventana.AjustarAlEscritorio();
+        };
     }
 
     // ------------------------------------------------------------------ gestión de ventanas hijas

@@ -1,3 +1,5 @@
+using Modelo.Dtos;
+
 namespace BackendController.MCPClient;
 
 /// <summary>
@@ -11,7 +13,8 @@ namespace BackendController.MCPClient;
 public interface IEnrutador
 {
     string Nombre { get; }
-    Task<ResultadoEnrutador?> ResolverAsync(string pregunta, CancellationToken ct = default);
+    /// <param name="historial">Mensajes anteriores de la conversación (puede estar vacío).</param>
+    Task<ResultadoEnrutador?> ResolverAsync(string pregunta, IReadOnlyList<MensajeChat> historial, CancellationToken ct = default);
 }
 
 public record ResultadoEnrutador(string Texto, IReadOnlyList<string> Herramientas);

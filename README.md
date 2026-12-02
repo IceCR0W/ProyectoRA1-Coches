@@ -62,3 +62,17 @@ Cliente (WPF/Consola) --HTTP--> McpController --> ServicioChat
 - Perfiles de arranque múltiple (`ProyectoRA1.slnLaunch`): **API + WPF**, **API + Consola** y **API + WPF + Consola**.
 - La URL de la API se configura en el `appsettings.json` de cada cliente (sección `Api`).
 - WPF no incluye MDI: `Controles/VentanaMdi.cs` implementa ventanas hijas que se mueven, redimensionan, pasan al frente y se cierran dentro de un `Canvas`.
+
+## Docker (opcional)
+
+Requisitos: Docker Desktop y el `data.csv` en `BackendController/Datos/`.
+
+```powershell
+docker compose up --build
+```
+
+- Arranca **MySQL 8.4** y la **API** (con el servidor MCP dentro) en contenedores.
+- La API queda en `http://localhost:5080`, así que los clientes WPF y consola funcionan sin cambios. Para antes la API de Visual Studio, porque usan el mismo puerto.
+- Al arrancar, la API aplica las migraciones y crea el usuario `admin / Admin123!`; después hay que importar el CSV desde la aplicación.
+- El LLM sigue siendo Ollama en el PC: el contenedor lo alcanza en `host.docker.internal:11434`.
+- La configuración se sobrescribe con variables de entorno en `docker-compose.yml` (por ejemplo `Persistencia__CadenaConexion`).

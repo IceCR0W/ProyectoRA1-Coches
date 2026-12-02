@@ -27,6 +27,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <Grid>
                 <TextBox x:Name="TxtPrompt" KeyDown="TxtPrompt_KeyDown" TextChanged="TxtPrompt_TextChanged"/>
@@ -35,6 +36,8 @@
             </Grid>
             <Button x:Name="BtnEnviar" Grid.Column="1" Content="Enviar" Style="{StaticResource BotonExito}"
                     Click="BtnEnviar_Click" Margin="8,0,0,0" MinWidth="90"/>
+            <Button x:Name="BtnNueva" Grid.Column="2" Content="Nueva conversación" Style="{StaticResource BotonSecundario}"
+                    Click="BtnNueva_Click" Margin="8,0,0,0" ToolTip="Borra la memoria de la conversación"/>
         </Grid>
     </Grid>
 </UserControl>

@@ -200,7 +200,8 @@ async Task ConfiguracionAsync()
 
 async Task ChatAsync()
 {
-    Titulo("CHATBOT MCP  (línea vacía para volver al menú)");
+    Titulo("CHATBOT MCP  (línea vacía para volver al menú · recuerda la conversación hasta que salgas)");
+    var historial = new List<MensajeChat>();   // la memoria la guarda el cliente, no la API
     Console.WriteLine("  Ejemplos con REGLAS : ¿Cuántos coches hay de BMW? · Los 3 coches más caros de Porsche");
     Console.WriteLine("  Ejemplos con LLM    : ¿Qué marca tiene los SUV más baratos de media? · Da de alta un Seat Ibiza de 2023 que cuesta 18000 dólares");
 
@@ -214,7 +215,9 @@ async Task ChatAsync()
         Console.WriteLine("  (pensando... las preguntas que van al LLM pueden tardar)");
         Console.ResetColor();
 
-        var respuesta = await api.PreguntarAsync(pregunta);
+        var respuesta = await api.PreguntarAsync(pregunta, historial);
+        historial.Add(new MensajeChat("user", pregunta));
+        historial.Add(new MensajeChat("assistant", respuesta.Respuesta));
 
         Console.ForegroundColor = ConsoleColor.Cyan;
         Console.WriteLine($"  Bot: {respuesta.Respuesta.Replace("\n", "\n       ")}");

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using BackendController.Configuracion;
 using Microsoft.Extensions.Options;
+using Modelo.Dtos;
 
 namespace BackendController.MCPClient;
 
@@ -24,10 +25,19 @@ public sealed class EnrutadorLlm(
     ILogger<EnrutadorLlm> log) : IEnrutador
 {
     private const int MaxVueltas = 5;
+    private const int MaxMensajesHistorial = 10;
+
+    // Herramientas que cambian datos y palabras con las que el LLM "afirma" haber cambiado algo.
+    private static readonly HashSet<string> HerramientasDeEscritura =
+        ["crear_coche", "actualizar_coche", "actualizar_precio", "eliminar_coche"];
+    private static readonly string[] VerbosDeCambio =
+        ["he creado", "se ha creado", "creado correctamente", "he actualizado", "se ha actualizado",
+         "actualizado correctamente", "he modificado", "se ha modificado", "he cambiado", "se ha cambiado",
+         "he eliminado", "se ha eliminado", "eliminado correctamente", "he borrado", "se ha borrado"];   // últimos 10 mensajes: contexto suficiente sin alargar mucho el prompt
 
     public string Nombre => "LLM";
 
-    public async Task<ResultadoEnrutador?> ResolverAsync(string pregunta, CancellationToken ct = default)
+    public async Task<ResultadoEnrutador?> ResolverAsync(string pregunta, IReadOnlyList<MensajeChat> historial, CancellationToken ct = default)
     {
         var llm = opciones.CurrentValue.Llm;
 
@@ -47,11 +57,16 @@ public sealed class EnrutadorLlm(
         // 2) Mensaje de sistema: lo pedimos al propio servidor MCP (primitiva "prompt").
         var instrucciones = await mcp.ObtenerPromptAsync("asistente_coches", ct);
 
-        var mensajes = new JsonArray
+        // Memoria de la conversación: sistema + mensajes anteriores + pregunta actual.
+        // Así, si el usuario responde "sí" a una pregunta del chatbot, el LLM sabe a qué se refiere.
+        var mensajes = new JsonArray { new JsonObject { ["role"] = "system", ["content"] = instrucciones } };
+        foreach (var anterior in historial.TakeLast(MaxMensajesHistorial))
         {
-            new JsonObject { ["role"] = "system", ["content"] = instrucciones },
-            new JsonObject { ["role"] = "user", ["content"] = pregunta }
-        };
+            var rol = anterior.Rol == "assistant" ? "assistant" : "user";
+            var texto = anterior.Texto.Length > 1500 ? anterior.Texto[..1500] : anterior.Texto;
+            mensajes.Add(new JsonObject { ["role"] = rol, ["content"] = texto });
+        }
+        mensajes.Add(new JsonObject { ["role"] = "user", ["content"] = pregunta });
         var usadas = new List<string>();
 
         for (var vuelta = 0; vuelta < MaxVueltas; vuelta++)
@@ -76,11 +91,28 @@ public sealed class EnrutadorLlm(
                           ?? throw new InvalidOperationException("La respuesta de Ollama no tiene 'message'.");
 
             var llamadas = mensaje["tool_calls"]?.AsArray();
+
+            // A veces el modelo devuelve un mensaje VACÍO (ni texto ni herramientas): le pedimos que conteste.
+            if ((llamadas is null || llamadas.Count == 0) &&
+                string.IsNullOrWhiteSpace(mensaje["content"]?.GetValue<string>()) &&
+                vuelta < MaxVueltas - 1)
+            {
+                log.LogWarning("Respuesta vacía del LLM; se reintenta.");
+                mensajes.Add(new JsonObject
+                {
+                    ["role"] = "user",
+                    ["content"] = "No has respondido. Usa la herramienta adecuada si hace falta y contesta a mi última petición."
+                });
+                continue;
+            }
+
             if (llamadas is null || llamadas.Count == 0)
             {
                 // 4) Sin más llamadas: es la respuesta final en lenguaje natural.
-                var texto = mensaje["content"]?.GetValue<string>() ?? string.Empty;
-                return new ResultadoEnrutador(texto.Trim(), usadas);
+                var texto = (mensaje["content"]?.GetValue<string>() ?? string.Empty).Trim();
+                if (texto.Length == 0)
+                    texto = "No he podido procesar la petición. Prueba a reformularla o a pulsar \"Nueva conversación\".";
+                return new ResultadoEnrutador(VerificarAfirmaciones(texto, usadas), usadas);
             }
 
             // 3) El LLM quiere usar herramientas: las ejecutamos vía MCP y le pasamos los resultados.
@@ -109,6 +141,23 @@ public sealed class EnrutadorLlm(
         }
 
         return new ResultadoEnrutador("No he podido completar la respuesta en un número razonable de pasos.", usadas);
+    }
+
+    /// <summary>
+    /// VIGILANTE ANTI-ALUCINACIONES. Un LLM puede "decir" que ha guardado un cambio sin haber
+    /// llamado a ninguna herramienta (nos pasó en las pruebas). Si la respuesta afirma un cambio
+    /// pero no se ejecutó ninguna herramienta de escritura, avisamos al usuario: los datos NO cambiaron.
+    /// </summary>
+    private string VerificarAfirmaciones(string texto, IReadOnlyList<string> usadas)
+    {
+        var afirmaCambio = VerbosDeCambio.Any(v => texto.Contains(v, StringComparison.OrdinalIgnoreCase));
+        var escribio = usadas.Any(HerramientasDeEscritura.Contains);
+        if (!afirmaCambio || escribio) return texto;
+
+        log.LogWarning("El LLM afirmó un cambio sin usar herramientas de escritura: {Texto}", texto);
+        return "⚠ Aviso: en esta respuesta no se ha ejecutado ninguna herramienta de escritura. " +
+               "Si se refiere a un cambio de un mensaje anterior, compruébalo en el Master; " +
+               "si no, los datos NO se han modificado.\n\n" + texto;
     }
 
     /// <summary>

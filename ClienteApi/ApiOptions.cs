@@ -13,6 +13,9 @@ public class ApiOptions
     /// <summary>Dirección del BackendController.</summary>
     public string Url { get; set; } = "http://localhost:5080";
 
+    /// <summary>Euros por dólar, para mostrar precios en euros en el editor.</summary>
+    public decimal EurPorUsd { get; set; } = 0.86m;
+
     /// <summary>Lee appsettings.json de la carpeta del ejecutable.</summary>
     public static ApiOptions Cargar()
     {

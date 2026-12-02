@@ -22,8 +22,9 @@ public sealed class ServicioChat(
     IOptionsMonitor<McpOptions> opciones,
     ILogger<ServicioChat> log)
 {
-    public async Task<RespuestaChat> PreguntarAsync(string pregunta, CancellationToken ct = default)
+    public async Task<RespuestaChat> PreguntarAsync(string pregunta, IReadOnlyList<MensajeChat>? historial = null, CancellationToken ct = default)
     {
+        historial ??= [];
         var cronometro = Stopwatch.StartNew();
         var modo = opciones.CurrentValue.Enrutador;
 
@@ -36,7 +37,7 @@ public sealed class ServicioChat(
 
         foreach (var enrutador in cadena)
         {
-            var resultado = await enrutador.ResolverAsync(pregunta, ct);
+            var resultado = await enrutador.ResolverAsync(pregunta, historial, ct);
             if (resultado is null) continue;
 
             log.LogInformation("Pregunta '{Pregunta}' resuelta por {Ruta} con {Herramientas}",

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using Modelo.Dtos;
 
 namespace BackendController.MCPClient;
 
@@ -70,7 +71,8 @@ public sealed class EnrutadorReglas(ClienteMcp mcp) : IEnrutador
             m => Args(("id", int.Parse(m.Groups["id"].Value)), ("precio", Precio(m.Groups["precio"].Value))))
     ];
 
-    public async Task<ResultadoEnrutador?> ResolverAsync(string pregunta, CancellationToken ct = default)
+    // Las reglas no usan el historial: cada expresión regular mira solo la frase actual.
+    public async Task<ResultadoEnrutador?> ResolverAsync(string pregunta, IReadOnlyList<MensajeChat> historial, CancellationToken ct = default)
     {
         var texto = Normalizar(pregunta);
 

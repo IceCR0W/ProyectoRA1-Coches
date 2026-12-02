@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using Modelo.Entidades;
+using Modelo.Utilidades;
 
 namespace FrontendWPF.Vistas;
 
@@ -16,11 +17,25 @@ public partial class VistaDetalle : UserControl
     private readonly int? _id;
     private Coche _coche = new();
 
+    // ---- Unidades del editor ----
+    // La BD guarda dólares y MPG enteros. El editor muestra la unidad que elija el usuario.
+    // Guardamos el valor ORIGINAL y el texto con que se pintó: si el usuario no toca la caja,
+    // se reutiliza el original y así cambiar de unidad no introduce errores de redondeo.
+    private bool _precioEnEuros = true;
+    private bool _consumoEnLitros = true;
+    private bool _sincronizandoCombos;
+    private readonly Dictionary<TextBox, (decimal Valor, string Texto)> _pintado = new();
+
     public VistaDetalle(VentanaPrincipal principal, int? id, bool soloLectura)
     {
         InitializeComponent();
         _principal = principal;
         _id = id;
+
+        // Por defecto, unidades españolas (el handler aún no convierte nada: las cajas están vacías).
+        CmbUnidadPrecio.SelectedIndex = 0;      // €
+        CmbUnidadCarretera.SelectedIndex = 0;   // L/100 km
+        CmbUnidadCiudad.SelectedIndex = 0;
 
         // Valores típicos del dataset para los combos (se puede escribir otro).
         CmbCarroceria.ItemsSource = new[] { "Sedan", "Coupe", "Convertible", "4dr SUV", "2dr SUV", "4dr Hatchback", "2dr Hatchback", "Wagon", "Crew Cab Pickup", "Passenger Minivan" };
@@ -87,7 +102,7 @@ public partial class VistaDetalle : UserControl
         CmbMarca.Text = c.Marca;
         TxtModelo.Text = c.ModeloCoche;
         TxtAnio.Text = c.Anio.ToString();
-        TxtPrecio.Text = c.Precio.ToString("0.##", CultureInfo.CurrentCulture);
+        PintarPrecio(c.Precio);
         TxtPotencia.Text = c.PotenciaHp?.ToString() ?? "";
         CmbCarroceria.Text = c.Carroceria ?? "";
         CmbTamanio.Text = c.Tamanio ?? "";
@@ -97,8 +112,8 @@ public partial class VistaDetalle : UserControl
         TxtCilindros.Text = c.Cilindros?.ToString() ?? "";
         TxtPuertas.Text = c.Puertas?.ToString() ?? "";
         TxtPopularidad.Text = c.Popularidad.ToString();
-        TxtConsumoCarretera.Text = c.ConsumoCarretera.ToString();
-        TxtConsumoCiudad.Text = c.ConsumoCiudad.ToString();
+        PintarConsumo(TxtConsumoCarretera, c.ConsumoCarretera);
+        PintarConsumo(TxtConsumoCiudad, c.ConsumoCiudad);
         TxtCategoria.Text = c.CategoriaMercado ?? "";
     }
 
@@ -140,11 +155,17 @@ public partial class VistaDetalle : UserControl
         if (anio is < 1900 or > 2100) errores.Add("El año debe estar entre 1900 y 2100.");
 
         // Acepta "45000", "45000,50" o "45000.50" (sin separador de miles, para no confundir 45.000 con 45).
-        var textoPrecio = TxtPrecio.Text.Trim().Replace(',', '.');
-        if (!decimal.TryParse(textoPrecio, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var precio))
-            errores.Add("El precio es obligatorio y debe ser un número (sin puntos de miles).");
-        else if (precio < 0)
-            errores.Add("El precio no puede ser negativo.");
+        var precioUsd = LeerPrecioUsd();
+        if (precioUsd is null)
+            errores.Add("El precio es obligatorio y debe ser un número positivo (sin puntos de miles).");
+
+        int Consumo(TextBox caja, string nombre)
+        {
+            var mpg = LeerMpg(caja);
+            if (mpg is not null) return mpg.Value;
+            errores.Add($"{nombre} debe ser un número positivo, por ejemplo 5,2.");
+            return 0;
+        }
 
         var coche = new Coche
         {
@@ -152,13 +173,13 @@ public partial class VistaDetalle : UserControl
             Marca = marca,
             ModeloCoche = modelo,
             Anio = anio,
-            Precio = precio,
+            Precio = Math.Round(precioUsd ?? 0, 2),
             PotenciaHp = EnteroOpcional(TxtPotencia, "La potencia"),
             Cilindros = EnteroOpcional(TxtCilindros, "Los cilindros"),
             Puertas = EnteroOpcional(TxtPuertas, "Las puertas"),
             Popularidad = Entero(TxtPopularidad, "La popularidad"),
-            ConsumoCarretera = Entero(TxtConsumoCarretera, "El consumo en carretera"),
-            ConsumoCiudad = Entero(TxtConsumoCiudad, "El consumo en ciudad"),
+            ConsumoCarretera = Consumo(TxtConsumoCarretera, "El consumo en carretera"),
+            ConsumoCiudad = Consumo(TxtConsumoCiudad, "El consumo en ciudad"),
             Carroceria = Opcional(CmbCarroceria.Text),
             Tamanio = Opcional(CmbTamanio.Text),
             Combustible = Opcional(TxtCombustible.Text),
@@ -176,6 +197,86 @@ public partial class VistaDetalle : UserControl
         TxtError.Text = string.Join("\n", errores);
         TxtError.Visibility = Visibility.Visible;
         return null;
+    }
+
+    // ------------------------------------------------------------------ unidades
+
+    /// <summary>Número escrito por el usuario: admite coma o punto decimal. Null si no es válido.</summary>
+    private static decimal? LeerNumero(string texto)
+    {
+        texto = texto.Trim().Replace(',', '.');
+        return decimal.TryParse(texto, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) ? n : null;
+    }
+
+    private void Recordar(TextBox caja, decimal valor) => _pintado[caja] = (valor, caja.Text);
+
+    /// <summary>Si la caja sigue con el texto que pintamos, devuelve el valor original sin redondear.</summary>
+    private bool SinTocar(TextBox caja, out decimal original)
+    {
+        original = 0;
+        if (!_pintado.TryGetValue(caja, out var p) || p.Texto != caja.Text) return false;
+        original = p.Valor;
+        return true;
+    }
+
+    private void PintarPrecio(decimal dolares)
+    {
+        var valor = _precioEnEuros ? Unidades.UsdAEur(dolares) : dolares;
+        TxtPrecio.Text = valor.ToString("0.##", CultureInfo.CurrentCulture);
+        Recordar(TxtPrecio, dolares);
+    }
+
+    /// <summary>Precio en dólares (lo que guarda la BD), o null si no es válido.</summary>
+    private decimal? LeerPrecioUsd()
+    {
+        if (SinTocar(TxtPrecio, out var original)) return original;
+        var n = LeerNumero(TxtPrecio.Text);
+        if (n is null) return null;
+        return _precioEnEuros ? Unidades.EurAUsd(n.Value) : n.Value;
+    }
+
+    private void PintarConsumo(TextBox caja, int mpg)
+    {
+        caja.Text = mpg <= 0 ? ""
+                  : _consumoEnLitros ? Unidades.MpgAL100(mpg).ToString("0.0", CultureInfo.CurrentCulture)
+                  : mpg.ToString();
+        Recordar(caja, mpg);
+    }
+
+    /// <summary>Consumo en MPG entero (lo que guarda la BD). Vacío = 0 (desconocido). Null si no es válido.</summary>
+    private int? LeerMpg(TextBox caja)
+    {
+        if (SinTocar(caja, out var original)) return (int)original;
+        if (caja.Text.Trim().Length == 0) return 0;
+        var n = LeerNumero(caja.Text);
+        if (n is null || n <= 0) return null;
+        return _consumoEnLitros ? Unidades.L100AMpg(n.Value) : (int)Math.Round(n.Value, MidpointRounding.AwayFromZero);
+    }
+
+    private void CmbUnidadPrecio_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (TxtPrecio is null) return;                    // aún en InitializeComponent
+        var dolares = LeerPrecioUsd();                    // se lee con la unidad ANTERIOR
+        _precioEnEuros = CmbUnidadPrecio.SelectedIndex == 0;
+        if (dolares is not null) PintarPrecio(dolares.Value);
+    }
+
+    private void CmbUnidadConsumo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_sincronizandoCombos || TxtConsumoCiudad is null || CmbUnidadCiudad is null) return;
+
+        var carretera = LeerMpg(TxtConsumoCarretera);
+        var ciudad = LeerMpg(TxtConsumoCiudad);
+        var combo = (ComboBox)sender;
+        _consumoEnLitros = combo.SelectedIndex == 0;
+
+        // Los dos consumos usan siempre la misma unidad.
+        _sincronizandoCombos = true;
+        CmbUnidadCarretera.SelectedIndex = CmbUnidadCiudad.SelectedIndex = combo.SelectedIndex;
+        _sincronizandoCombos = false;
+
+        if (carretera is not null) PintarConsumo(TxtConsumoCarretera, carretera.Value);
+        if (ciudad is not null) PintarConsumo(TxtConsumoCiudad, ciudad.Value);
     }
 
     // ------------------------------------------------------------------ botones

@@ -31,13 +31,18 @@
     <ProjectReference Include="..\Repositorio\Repositorio.csproj" />
     <!-- No usamos su código: solo obliga a compilar MCPServer antes que la API,
          para que exista el MCPServer.dll que arranca el cliente MCP. -->
-    <ProjectReference Include="..\MCPServer\MCPServer.csproj" ReferenceOutputAssembly="false" />
+    <!-- En Docker no hace falta (MCPServer se publica aparte) y además copiaría su appsettings.json
+         encima del de la API (error NETSDK1152). Por eso se desactiva con -p:SinReferenciaMcp=true. -->
+    <ProjectReference Include="..\MCPServer\MCPServer.csproj" ReferenceOutputAssembly="false"
+                      Condition="'$(SinReferenciaMcp)' != 'true'" />
   </ItemGroup>
 
   <!-- El CSV de Kaggle se copia junto al .exe al compilar. -->
   <ItemGroup>
     <None Update="Datos\*.csv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <!-- También al publicar (dotnet publish / Docker) -->
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
   </ItemGroup>
 

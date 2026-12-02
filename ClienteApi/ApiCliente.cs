@@ -116,8 +116,9 @@ public sealed class ApiCliente : IDisposable
 
     // ------------------------------------------------------------------ chatbot MCP
 
-    public Task<RespuestaChat> PreguntarAsync(string pregunta, CancellationToken ct = default) =>
-        EnviarAsync<RespuestaChat>(HttpMethod.Post, "api/mcp/preguntar", new PreguntaChat(pregunta), true, ct);
+    /// <param name="historial">Mensajes anteriores: el cliente guarda la conversación, no la API.</param>
+    public Task<RespuestaChat> PreguntarAsync(string pregunta, IReadOnlyList<MensajeChat>? historial = null, CancellationToken ct = default) =>
+        EnviarAsync<RespuestaChat>(HttpMethod.Post, "api/mcp/preguntar", new PreguntaChat(pregunta, historial), true, ct);
 
     // ------------------------------------------------------------------ infraestructura HTTP
 

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -23,6 +24,9 @@ var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
 // ahí, el cliente recibe basura en vez de JSON. Por eso TODOS los logs van a stderr.
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
+
+// Tipo de cambio para mostrar también los precios en euros (revísalo y actualízalo en appsettings.json).
+MCPServer.Tools.Formato.EurPorUsd = builder.Configuration.GetValue("Unidades:EurPorUsd", 0.86m);
 
 // Misma capa de datos que la API: ICocheRepositorio + Options (Open/Closed).
 builder.Services.AddPersistencia(builder.Configuration);

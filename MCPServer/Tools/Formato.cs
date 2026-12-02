@@ -1,5 +1,6 @@
 using System.Globalization;
 using Modelo.Entidades;
+using Modelo.Utilidades;
 
 namespace MCPServer.Tools;
 
@@ -11,12 +12,30 @@ internal static class Formato
 {
     private static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-ES");
 
-    public static string Dinero(decimal valor) => valor.ToString("N0", Es) + " $";
+    /// <summary>
+    /// Euros por dólar (sección "Unidades" de appsettings.json). Los datos del dataset están en
+    /// dólares y MPG (mercado de EE. UU.); NO se modifican: solo se muestran también en unidades españolas.
+    /// </summary>
+    public static decimal EurPorUsd
+    {
+        get => Unidades.EurPorUsd;
+        set => Unidades.EurPorUsd = value;
+    }
+
+    // Las unidades españolas van PRIMERO: el LLM tiende a copiar la primera cifra que ve.
+
+    /// <summary>"30.100 € (35.000 $)"</summary>
+    public static string Dinero(decimal dolares) =>
+        $"{Unidades.UsdAEur(dolares).ToString("N0", Es)} € ({dolares.ToString("N0", Es)} $)";
+
+    /// <summary>"5,2 L/100 km (45 MPG)"</summary>
+    public static string Consumo(int mpg) =>
+        mpg <= 0 ? "consumo desconocido" : $"{Unidades.MpgAL100(mpg).ToString("0.0", Es)} L/100 km ({mpg} MPG)";
 
     public static string Coche(Coche c) =>
         $"#{c.Id} {c.Marca} {c.ModeloCoche} ({c.Anio}) · " +
         $"{(c.PotenciaHp is null ? "potencia desconocida" : c.PotenciaHp + " CV")} · " +
-        $"{c.Carroceria ?? "-"} · {c.ConsumoCarretera} MPG carretera · {Dinero(c.Precio)}";
+        $"{c.Carroceria ?? "-"} · carretera {Consumo(c.ConsumoCarretera)} · {Dinero(c.Precio)}";
 
     public static string Lista(IEnumerable<Coche> coches, int total)
     {

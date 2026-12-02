@@ -1,8 +1,8 @@
+using System.Globalization;
 using System.Windows;
+using System.Windows.Markup;
 using System.Windows.Threading;
 using ClienteApi;
-using System.Globalization;
-using System.Windows.Markup;
 
 namespace FrontendWPF;
 
@@ -17,13 +17,18 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // WPF formatea los Binding (StringFormat) en inglés por defecto: usamos el idioma de Windows
+        // para que los precios salgan como 32.700 $ y no 32,700 $.
         FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
-    new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag)));
+            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag)));
 
         // Red de seguridad: cualquier excepción no controlada se muestra en vez de cerrar la app.
         DispatcherUnhandledException += AlProducirseError;
 
-        Api = new ApiCliente(ApiOptions.Cargar());   // lee appsettings.json (patrón Options)
+        var opciones = ApiOptions.Cargar();          // lee appsettings.json (patrón Options)
+        Api = new ApiCliente(opciones);
+        Modelo.Utilidades.Unidades.EurPorUsd = opciones.EurPorUsd;
 
         // Mientras se muestra el login no hay ventana principal: que no se cierre la app.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;

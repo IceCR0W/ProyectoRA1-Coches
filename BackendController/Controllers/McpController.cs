@@ -17,7 +17,7 @@ public class McpController(ServicioChat chat, ClienteMcp mcp) : ControllerBase
 {
     [HttpPost("preguntar")]
     public async Task<ActionResult<RespuestaChat>> Preguntar(PreguntaChat peticion, CancellationToken ct) =>
-        Ok(await chat.PreguntarAsync(peticion.Pregunta, ct));
+        Ok(await chat.PreguntarAsync(peticion.Pregunta, peticion.Historial, ct));
 
     [HttpGet("herramientas")]
     public async Task<IActionResult> Herramientas(CancellationToken ct)

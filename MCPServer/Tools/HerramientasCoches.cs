@@ -41,10 +41,25 @@ public static class HerramientasCoches
         return $"Hay {total} coches {detalle}".Trim() + ".";
     }
 
+    [McpServerTool(Name = "listar_marcas"),
+     Description("Lista TODAS las marcas que hay en la base de datos con su número de coches. " +
+                 "Úsala para preguntas como '¿qué marcas hay?', '¿hay marcas españolas/europeas?' o '¿hay algún Seat?'.")]
+    public static async Task<string> ListarMarcas(ICocheRepositorio repositorio, CancellationToken ct = default)
+    {
+        var marcas = (await repositorio.ObtenerTodosAsync(ct))
+            .GroupBy(c => c.Marca)
+            .OrderBy(g => g.Key)
+            .Select(g => $"{g.Key} ({g.Count()})")
+            .ToList();
+        return $"Hay {marcas.Count} marcas en la base de datos: {string.Join(", ", marcas)}.";
+    }
+
     [McpServerTool(Name = "buscar_coches"),
-     Description("Busca coches con filtros combinables y devuelve una lista (Id, marca, modelo, año, CV, carrocería, consumo, precio).")]
+     Description("Busca coches con filtros combinables y devuelve una lista (Id, marca, modelo, año, CV, carrocería, consumo, precio). " +
+                 "Usa solo los filtros que pida el usuario. Para ver UN coche concreto por su Id es mejor obtener_coche.")]
     public static async Task<string> BuscarCoches(
         ICocheRepositorio repositorio,
+        [Description("Id exacto del coche, si se conoce.")] int? id = null,
         [Description("Texto a buscar en marca o modelo, por ejemplo 'Mustang'.")] string? texto = null,
         [Description("Marca exacta o parcial, por ejemplo 'BMW'.")] string? marca = null,
         [Description("Año mínimo, por ejemplo 2015.")] int? anioMin = null,
@@ -57,6 +72,7 @@ public static class HerramientasCoches
         var coches = await repositorio.ObtenerTodosAsync(ct);
 
         var consulta = coches
+            .Where(c => id is null || c.Id == id)
             .Where(c => Formato.CoincideMarca(c, marca))
             .Where(c => Formato.CoincideTexto(c.Marca + " " + c.ModeloCoche, texto))
             .Where(c => anioMin is null || c.Anio >= anioMin)
@@ -164,7 +180,7 @@ public static class HerramientasCoches
             ? $"No existe ningún coche con Id {id}."
             : $"{Formato.Coche(c)} · combustible: {c.Combustible ?? "-"} · cilindros: {c.Cilindros?.ToString() ?? "-"} · " +
               $"transmisión: {c.Transmision ?? "-"} · tracción: {c.Traccion ?? "-"} · puertas: {c.Puertas?.ToString() ?? "-"} · " +
-              $"consumo ciudad: {c.ConsumoCiudad} MPG · categoría: {c.CategoriaMercado ?? "-"}";
+              $"ciudad {Formato.Consumo(c.ConsumoCiudad)} · categoría: {c.CategoriaMercado ?? "-"}";
     }
 
     // ------------------------------------------------------------------ C (Create)
@@ -175,11 +191,11 @@ public static class HerramientasCoches
         [Description("Marca, por ejemplo Seat.")] string marca,
         [Description("Modelo, por ejemplo Leon.")] string modelo,
         [Description("Año de fabricación.")] int anio,
-        [Description("Precio en dólares.")] decimal precio,
-        [Description("Potencia en caballos (CV).")] int? potenciaHp = null,
+        [Description("Precio en DÓLARES. Si te lo dan en euros, conviértelo a dólares.")] decimal precio,
+        [Description("Potencia en CV (caballos). 1 CV ≈ 1 hp: NO convertir a kW.")] int? potenciaHp = null,
         [Description("Carrocería en inglés: Sedan, Coupe, 4dr Hatchback, 4dr SUV...")] string? carroceria = null,
         [Description("Combustible, por ejemplo 'regular unleaded' o 'electric'.")] string? combustible = null,
-        [Description("Consumo en carretera (MPG).")] int consumoCarretera = 0,
+        [Description("Consumo en carretera en MPG. Si te lo dan en L/100 km: MPG = 235,21 / (L/100 km).")] int consumoCarretera = 0,
         [Description("Consumo en ciudad (MPG).")] int consumoCiudad = 0,
         CancellationToken ct = default)
     {
@@ -215,6 +231,41 @@ public static class HerramientasCoches
         coche.Precio = precio;
         await repositorio.ActualizarAsync(coche, ct);
         return $"Precio del coche #{id} ({coche.Marca} {coche.ModeloCoche}) cambiado de {Formato.Dinero(anterior)} a {Formato.Dinero(precio)}.";
+    }
+
+    [McpServerTool(Name = "actualizar_coche"),
+     Description("Modifica uno o varios datos de un coche existente (potencia, consumo, combustible, carrocería, año, precio...). " +
+                 "Solo cambia los parámetros que se indiquen; el resto se queda igual. Unidades: precio en DÓLARES, potencia en CV, consumo en MPG.")]
+    public static async Task<string> ActualizarCoche(
+        ICocheRepositorio repositorio,
+        [Description("Id del coche.")] int id,
+        [Description("Nuevo modelo.")] string? modelo = null,
+        [Description("Nuevo año.")] int? anio = null,
+        [Description("Nuevo precio en dólares.")] decimal? precio = null,
+        [Description("Nueva potencia en CV (caballos). 1 CV ≈ 1 hp: NO convertir a kW.")] int? potenciaHp = null,
+        [Description("Nuevo consumo en carretera en MPG. Si te lo dan en L/100 km: MPG = 235,21 / (L/100 km).")] int? consumoCarretera = null,
+        [Description("Nuevo consumo en ciudad en MPG.")] int? consumoCiudad = null,
+        [Description("Nuevo combustible, por ejemplo 'regular unleaded', 'electric' o 'hybrid'.")] string? combustible = null,
+        [Description("Nueva carrocería: Sedan, Coupe, 4dr SUV, 4dr Hatchback...")] string? carroceria = null,
+        CancellationToken ct = default)
+    {
+        var coche = await repositorio.ObtenerPorIdAsync(id, ct);
+        if (coche is null) return $"No existe ningún coche con Id {id}. No se ha modificado nada.";
+
+        var cambios = new List<string>();
+        if (modelo is not null) { coche.ModeloCoche = modelo.Trim(); cambios.Add("modelo"); }
+        if (anio is not null) { coche.Anio = anio.Value; cambios.Add("año"); }
+        if (precio is not null) { coche.Precio = precio.Value; cambios.Add("precio"); }
+        if (potenciaHp is not null) { coche.PotenciaHp = potenciaHp; cambios.Add("potencia"); }
+        if (consumoCarretera is not null) { coche.ConsumoCarretera = consumoCarretera.Value; cambios.Add("consumo en carretera"); }
+        if (consumoCiudad is not null) { coche.ConsumoCiudad = consumoCiudad.Value; cambios.Add("consumo en ciudad"); }
+        if (combustible is not null) { coche.Combustible = combustible.Trim(); cambios.Add("combustible"); }
+        if (carroceria is not null) { coche.Carroceria = carroceria.Trim(); cambios.Add("carrocería"); }
+
+        if (cambios.Count == 0) return "No se ha indicado ningún dato que cambiar. No se ha modificado nada.";
+
+        await repositorio.ActualizarAsync(coche, ct);
+        return $"Coche actualizado ({string.Join(", ", cambios)}): {Formato.Coche(coche)}";
     }
 
     // ------------------------------------------------------------------ D (Delete)

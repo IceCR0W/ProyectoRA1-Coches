@@ -1,0 +1,55 @@
+# =============================================================================
+#  DOCKER COMPOSE: API REST + MySQL en contenedores
+#
+#    docker compose up --build      -> construye y arranca todo
+#    docker compose down            -> lo para (los datos de MySQL se conservan)
+#    docker compose down -v         -> lo para y BORRA los datos
+#
+#  La API queda en http://localhost:5080, la misma dirección que en Visual Studio,
+#  así que el WPF y la consola funcionan sin cambiar nada.
+#  (Para la API de Visual Studio antes de arrancar esto: usan el mismo puerto.)
+# =============================================================================
+
+services:
+
+  mysql:
+    image: mysql:8.4
+    container_name: ra1-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: Root_ra1_2026!
+      MYSQL_DATABASE: proyecto_ra1
+      MYSQL_USER: app_ra1
+      MYSQL_PASSWORD: App_ra1_2026!
+    ports:
+      - "3307:3306"            # 3307 en tu PC para no chocar con tu MySQL local (3306)
+    volumes:
+      - datos-mysql:/var/lib/mysql
+    healthcheck:               # la API no arranca hasta que MySQL acepte conexiones
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pRoot_ra1_2026!"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: BackendController/Dockerfile
+    container_name: ra1-api
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "5080:8080"
+    environment:
+      # Las variables de entorno SOBREESCRIBEN appsettings.json ("__" = nivel de sección).
+      # Así la misma imagen sirve para cualquier entorno: patrón Options + configuración externa.
+      Persistencia__CadenaConexion: "Server=mysql;Port=3306;Database=proyecto_ra1;User=app_ra1;Password=App_ra1_2026!;"
+      Persistencia__Modo: "Conectado"
+      Mcp__Enrutador: "Hibrido"
+      # Ollama sigue en tu PC: desde el contenedor se llega a él por host.docker.internal.
+      Mcp__Llm__Url: "http://host.docker.internal:11434"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  datos-mysql:

@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Modelo.Dtos;
 
 namespace FrontendWPF.Vistas;
 
@@ -28,6 +29,10 @@ public partial class VistaChat : UserControl
 
     private readonly VentanaPrincipal _principal;
 
+    // MEMORIA DE LA CONVERSACIÓN: la guarda el cliente y la envía en cada pregunta
+    // (la API REST no guarda estado). Así el chatbot entiende respuestas como "sí".
+    private readonly List<MensajeChat> _historial = [];
+
     public VistaChat(VentanaPrincipal principal)
     {
         InitializeComponent();
@@ -40,9 +45,21 @@ public partial class VistaChat : UserControl
             PanelSugerencias.Children.Add(boton);
         }
 
-        AnadirMensaje("¡Hola! Pregúntame lo que quieras sobre los coches de la base de datos. " +
-                      "También puedo crear, cambiar el precio o eliminar coches.", esUsuario: false);
+        Saludar();
         Loaded += (_, _) => TxtPrompt.Focus();
+    }
+
+    private void Saludar() =>
+        AnadirMensaje("¡Hola! Pregúntame lo que quieras sobre los coches de la base de datos. " +
+                      "También puedo crear, cambiar el precio o eliminar coches. Recuerdo lo que hablamos " +
+                      "hasta que pulses \"Nueva conversación\".", esUsuario: false);
+
+    private void BtnNueva_Click(object sender, RoutedEventArgs e)
+    {
+        _historial.Clear();
+        PanelMensajes.Children.Clear();
+        Saludar();
+        TxtPrompt.Focus();
     }
 
     private async void BtnEnviar_Click(object sender, RoutedEventArgs e) => await EnviarAsync(TxtPrompt.Text);
@@ -67,7 +84,11 @@ public partial class VistaChat : UserControl
         try
         {
             // Puede tardar varios segundos si va al LLM: gracias a await la ventana no se congela.
-            var respuesta = await App.Api.PreguntarAsync(pregunta);
+            var respuesta = await App.Api.PreguntarAsync(pregunta, _historial.ToList());
+
+            // Guardamos el turno completo para la siguiente pregunta.
+            _historial.Add(new MensajeChat("user", pregunta));
+            _historial.Add(new MensajeChat("assistant", respuesta.Respuesta));
 
             var herramientas = respuesta.Herramientas.Count > 0 ? string.Join(", ", respuesta.Herramientas) : "ninguna";
             AnadirMensaje(respuesta.Respuesta, esUsuario: false,
@@ -142,7 +163,7 @@ public partial class VistaChat : UserControl
     private void Ocupado(bool ocupado)
     {
         Progreso.Visibility = ocupado ? Visibility.Visible : Visibility.Collapsed;
-        BtnEnviar.IsEnabled = !ocupado;
+        BtnEnviar.IsEnabled = BtnNueva.IsEnabled = !ocupado;
         foreach (var boton in PanelSugerencias.Children.OfType<Button>()) boton.IsEnabled = !ocupado;
     }
 
