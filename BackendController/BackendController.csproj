@@ -15,12 +15,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
     <!-- Cliente MCP (solo el núcleo del SDK oficial). -->
-    <PackageReference Include="ModelContextProtocol.Core" Version="2.*" />
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.0" />
     <!-- Necesario para que "dotnet ef migrations" funcione usando este proyecto como arranque.
          Versión 9 para que coincida con EF Core 9 de Pomelo. -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.*">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

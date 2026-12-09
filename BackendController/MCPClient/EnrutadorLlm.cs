@@ -68,6 +68,7 @@ public sealed class EnrutadorLlm(
         }
         mensajes.Add(new JsonObject { ["role"] = "user", ["content"] = pregunta });
         var usadas = new List<string>();
+        var yaInsistido = false;   // solo se insiste una vez en que use herramientas
 
         for (var vuelta = 0; vuelta < MaxVueltas; vuelta++)
         {
@@ -110,6 +111,23 @@ public sealed class EnrutadorLlm(
             {
                 // 4) Sin más llamadas: es la respuesta final en lenguaje natural.
                 var texto = (mensaje["content"]?.GetValue<string>() ?? string.Empty).Trim();
+
+                // Da cifras sin haber consultado NADA: casi seguro que se las ha inventado.
+                // Le insistimos una vez en que use una herramienta antes de responder.
+                if (usadas.Count == 0 && DaDatos(texto) && !yaInsistido && vuelta < MaxVueltas - 1)
+                {
+                    yaInsistido = true;
+                    log.LogWarning("El LLM dio datos sin usar herramientas; se le pide que consulte la BD: {Texto}", texto);
+                    mensajes.Add(new JsonObject
+                    {
+                        ["role"] = "user",
+                        ["content"] = "No has consultado la base de datos. Usa ahora la herramienta MCP adecuada para mi última " +
+                                      "pregunta y responde SOLO con los datos que te devuelva."
+                    });
+                    continue;
+                }
+
+                texto = texto.Replace("**", "");   // el WPF muestra texto plano, no Markdown
                 if (texto.Length == 0)
                     texto = "No he podido procesar la petición. Prueba a reformularla o a pulsar \"Nueva conversación\".";
                 return new ResultadoEnrutador(VerificarAfirmaciones(texto, usadas), usadas);
@@ -150,6 +168,11 @@ public sealed class EnrutadorLlm(
     /// </summary>
     private string VerificarAfirmaciones(string texto, IReadOnlyList<string> usadas)
     {
+        // Ni siquiera tras insistir ha consultado la BD: avisamos de que las cifras no están comprobadas.
+        if (usadas.Count == 0 && DaDatos(texto))
+            texto = "⚠ Aviso: esta respuesta no se ha comprobado con ninguna herramienta MCP; " +
+                    "las cifras pueden no ser correctas.\n\n" + texto;
+
         var afirmaCambio = VerbosDeCambio.Any(v => texto.Contains(v, StringComparison.OrdinalIgnoreCase));
         var escribio = usadas.Any(HerramientasDeEscritura.Contains);
         if (!afirmaCambio || escribio) return texto;
@@ -159,6 +182,9 @@ public sealed class EnrutadorLlm(
                "Si se refiere a un cambio de un mensaje anterior, compruébalo en el Master; " +
                "si no, los datos NO se han modificado.\n\n" + texto;
     }
+
+    /// <summary>¿La respuesta contiene cifras (precios, cantidades...)? Entonces deberían venir de una herramienta.</summary>
+    private static bool DaDatos(string texto) => texto.Any(char.IsDigit);
 
     /// <summary>
     /// Los argumentos llegan como objeto JSON (o, con algunos modelos, como texto con JSON).

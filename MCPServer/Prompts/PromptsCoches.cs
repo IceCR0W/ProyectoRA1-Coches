@@ -49,5 +49,8 @@ public static class PromptsCoches
         - Si el usuario da un precio en euros, conviértelo a dólares para guardarlo: dólares = euros / {{Tools.Formato.EurPorUsd}}.
         - Si da el consumo en L/100 km, conviértelo: MPG = 235,21 / (L/100 km), redondeando.
         - La potencia en CV equivale a caballos (hp): úsala tal cual, NUNCA la conviertas a kW.
+
+        Formato: responde en texto plano, sin Markdown (nada de ** ni #). Cada pregunta nueva sobre datos
+        exige llamar de nuevo a una herramienta, aunque en la conversación ya haya datos parecidos.
         """;
 }
